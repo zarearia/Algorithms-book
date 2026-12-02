@@ -738,3 +738,93 @@ struct ReverseLinkedListTests {
         #expect(toArray(reversed) == values.reversed())
     }
 }
+
+
+import Testing
+@testable import AriasTools
+
+struct ReverseRecursiveTests {
+
+    private func makeList<T>(_ values: [T]) -> Node<T>? {
+        var head: Node<T>?
+        for v in values.reversed() {
+            let node = Node(value: v)
+            node.next = head
+            head = node
+        }
+        return head
+    }
+
+    private func toArray<T>(_ first: Node<T>?) -> [T] {
+        var result: [T] = []
+        var current = first
+        while let node = current {
+            result.append(node.value)
+            current = node.next
+        }
+        return result
+    }
+
+    @Test func empty_list_returns_nil() {
+        #expect(reverseRecursive(first: Node<Int>?.none) == nil)
+    }
+
+    @Test func single_node() {
+        let head = makeList([1])
+        let reversed = reverseRecursive(first: head)
+        #expect(toArray(reversed) == [1])
+        #expect(reversed === head)
+        #expect(reversed?.next == nil)
+    }
+
+    @Test func two_nodes() {
+        let reversed = reverseRecursive(first: makeList(["a", "b"]))
+        #expect(toArray(reversed) == ["b", "a"])
+    }
+
+    @Test func multiple_nodes() {
+        let reversed = reverseRecursive(first: makeList([1, 2, 3, 4, 5]))
+        #expect(toArray(reversed) == [5, 4, 3, 2, 1])
+    }
+
+    @Test func new_head_is_old_tail_and_old_head_is_new_tail() {
+        let head = makeList([1, 2, 3])!
+        let tail = head.next!.next!
+        let reversed = reverseRecursive(first: head)
+        #expect(reversed === tail)
+        #expect(head.next == nil)
+    }
+
+    @Test func nodes_are_reused_not_copied() {
+        let a = Node(value: 1), b = Node(value: 2), c = Node(value: 3)
+        a.next = b; b.next = c
+        let reversed = reverseRecursive(first: a)
+        #expect(reversed === c)
+        #expect(c.next === b)
+        #expect(b.next === a)
+        #expect(a.next == nil)
+    }
+
+    @Test func duplicates_keep_their_order() {
+        let reversed = reverseRecursive(first: makeList([1, 1, 2, 2, 3]))
+        #expect(toArray(reversed) == [3, 2, 2, 1, 1])
+    }
+
+    @Test func reversing_twice_restores_original() {
+        let values = [4, 8, 15, 16, 23, 42]
+        let twice = reverseRecursive(first: reverseRecursive(first: makeList(values)))
+        #expect(toArray(twice) == values)
+    }
+
+    @Test func medium_list() {
+        let values = Array(0..<1_000)
+        let reversed = reverseRecursive(first: makeList(values))
+        #expect(toArray(reversed) == values.reversed())
+    }
+
+//    @Test func long_list() {
+//        let values = Array(0..<10_000)
+//        let reversed = reverseRecursive(first: makeList(values))
+//        #expect(toArray(reversed) == values.reversed())
+//    }
+}

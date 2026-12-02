@@ -237,7 +237,7 @@ class ReadAll<Item> {
     }
 }
 
-//MARK: Linked-Lust Exercises
+//MARK: Linked-List Exercises
 /////////////////////////////////////
 
 class Node<Item> {
@@ -386,4 +386,22 @@ func reverse<Item>(first: Node<Item>) -> Node<Item>? {
         }
     }
     return reverseNode
+}
+
+
+func reverseRecursive<Item>(first: Node<Item>?) -> Node<Item>? {
+    if (first == nil) {
+        return nil
+    }
+    
+    if first?.next == nil {
+        return first
+    }
+    
+    let second = first?.next
+    let rest = reverseRecursive(first: first?.next)
+    first?.next = nil
+    second?.next = first
+    
+    return rest
 }
