@@ -405,3 +405,57 @@ func reverseRecursive<Item>(first: Node<Item>?) -> Node<Item>? {
     
     return rest
 }
+
+
+class DoubleNode<Item> {
+    
+    var value: Item
+    var next: DoubleNode<Item>? = nil
+    var previous: DoubleNode<Item>? = nil
+
+    init(value: Item) {
+        self.value = value
+    }
+}
+
+class DoublyLinkList<Item> {
+    var first: DoubleNode<Item>
+    
+    init(first: DoubleNode<Item>) {
+        self.first = first
+    }
+    
+    static func insertAtThebeginning(node: DoubleNode<Item>?, value: Item) -> DoubleNode<Item>? {
+        
+        if (node?.previous == nil || node == nil) {
+            let newNode = DoubleNode(value: value)
+            node?.previous = newNode
+            newNode.next = node
+            return newNode
+        }
+        
+        return insertAtThebeginning(node: node?.previous, value: value)
+        
+    }
+    
+    
+    static func insertAtTheEnd(node: DoubleNode<Item>?, value: Item) -> DoubleNode<Item>? {
+        if node == nil {
+            let newNode = DoubleNode(value: value)
+            return newNode
+        }
+        
+        if node?.next != nil {
+            _ = insertAtTheEnd(node: node?.next, value: value)
+            return node
+        } else {
+
+            let newNode = DoubleNode(value: value)
+            node?.next = newNode
+            newNode.previous = node
+            return node
+        }
+        
+        
+    }
+}

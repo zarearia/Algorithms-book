@@ -828,3 +828,239 @@ struct ReverseRecursiveTests {
 //        #expect(toArray(reversed) == values.reversed())
 //    }
 }
+
+
+import Testing
+@testable import AriasTools
+
+struct DoublyLinkedListInsertAtBeginningTests {
+
+    private func makeList<T>(_ values: [T]) -> DoubleNode<T>? {
+        var head: DoubleNode<T>?
+        var tail: DoubleNode<T>?
+        for v in values {
+            let node = DoubleNode(value: v)
+            if let t = tail {
+                t.next = node
+                node.previous = t
+            } else {
+                head = node
+            }
+            tail = node
+        }
+        return head
+    }
+
+    private func forward<T>(_ first: DoubleNode<T>?) -> [T] {
+        var result: [T] = []
+        var current = first
+        while let node = current {
+            result.append(node.value)
+            current = node.next
+        }
+        return result
+    }
+
+    private func backward<T>(_ first: DoubleNode<T>?) -> [T] {
+        var tail = first
+        while let next = tail?.next { tail = next }
+        var result: [T] = []
+        var current = tail
+        while let node = current {
+            result.append(node.value)
+            current = node.previous
+        }
+        return result
+    }
+
+    @Test func insert_into_empty_list() {
+        let head = DoublyLinkList<Int>.insertAtThebeginning(node: nil, value: 1)
+        #expect(head?.value == 1)
+        #expect(head?.next == nil)
+        #expect(head?.previous == nil)
+    }
+
+    @Test func insert_into_single_node_list() {
+        let old = makeList([2])
+        let head = DoublyLinkList<Int>.insertAtThebeginning(node: old, value: 1)
+        #expect(forward(head) == [1, 2])
+        #expect(backward(head) == [2, 1])
+        #expect(head?.next === old)
+        #expect(old?.previous === head)
+    }
+
+    @Test func insert_into_multi_node_list() {
+        let head = DoublyLinkList<Int>.insertAtThebeginning(node: makeList([2, 3, 4]), value: 1)
+        #expect(forward(head) == [1, 2, 3, 4])
+        #expect(backward(head) == [4, 3, 2, 1])
+    }
+
+    @Test func new_head_has_no_previous() {
+        let head = DoublyLinkList<Int>.insertAtThebeginning(node: makeList([2, 3]), value: 1)
+        #expect(head?.previous == nil)
+    }
+
+    @Test func old_head_points_back_to_new_head() {
+        let old = makeList([2, 3])
+        let head = DoublyLinkList<Int>.insertAtThebeginning(node: old, value: 1)
+        #expect(head?.next === old)
+        #expect(old?.previous === head)
+    }
+
+    @Test func existing_nodes_are_not_copied_or_relinked() {
+        let a = DoubleNode(value: 2), b = DoubleNode(value: 3)
+        a.next = b; b.previous = a
+        let head = DoublyLinkList<Int>.insertAtThebeginning(node: a, value: 1)
+        #expect(head?.next === a)
+        #expect(a.next === b)
+        #expect(b.previous === a)
+        #expect(b.next == nil)
+    }
+
+    @Test func repeated_inserts_come_out_in_reverse_order() {
+        var head: DoubleNode<Int>? = nil
+        for v in 1...5 {
+            head = DoublyLinkList<Int>.insertAtThebeginning(node: head, value: v)
+        }
+        #expect(forward(head) == [5, 4, 3, 2, 1])
+        #expect(backward(head) == [1, 2, 3, 4, 5])
+    }
+
+    @Test func duplicate_values_are_allowed() {
+        let head = DoublyLinkList<Int>.insertAtThebeginning(node: makeList([1, 1]), value: 1)
+        #expect(forward(head) == [1, 1, 1])
+        #expect(backward(head) == [1, 1, 1])
+    }
+
+    @Test func works_with_strings() {
+        let head = DoublyLinkList<String>.insertAtThebeginning(node: makeList(["b", "c"]), value: "a")
+        #expect(forward(head) == ["a", "b", "c"])
+    }
+
+    @Test func long_list() {
+        let values = Array(1..<10_000)
+        let head = DoublyLinkList<Int>.insertAtThebeginning(node: makeList(values), value: 0)
+        #expect(forward(head) == Array(0..<10_000))
+        #expect(backward(head) == Array((0..<10_000).reversed()))
+    }
+}
+
+
+import Testing
+@testable import AriasTools
+
+struct DoublyLinkedListInsertAtTheEndTests {
+
+    private func makeList<T>(_ values: [T]) -> DoubleNode<T>? {
+        var head: DoubleNode<T>?
+        var tail: DoubleNode<T>?
+        for v in values {
+            let node = DoubleNode(value: v)
+            if let t = tail {
+                t.next = node
+                node.previous = t
+            } else {
+                head = node
+            }
+            tail = node
+        }
+        return head
+    }
+
+    private func forward<T>(_ first: DoubleNode<T>?) -> [T] {
+        var result: [T] = []
+        var current = first
+        while let node = current {
+            result.append(node.value)
+            current = node.next
+        }
+        return result
+    }
+
+    private func backward<T>(_ first: DoubleNode<T>?) -> [T] {
+        var tail = first
+        while let next = tail?.next { tail = next }
+        var result: [T] = []
+        var current = tail
+        while let node = current {
+            result.append(node.value)
+            current = node.previous
+        }
+        return result
+    }
+
+    @Test func insert_into_empty_list() {
+        let head = DoublyLinkList<Int>.insertAtTheEnd(node: nil, value: 1)
+        #expect(head?.value == 1)
+        #expect(head?.next == nil)
+        #expect(head?.previous == nil)
+    }
+
+    @Test func insert_into_single_node_list() {
+        let old = makeList([1])
+        let head = DoublyLinkList<Int>.insertAtTheEnd(node: old, value: 2)
+        #expect(head === old)
+        #expect(forward(head) == [1, 2])
+        #expect(backward(head) == [2, 1])
+    }
+
+    @Test func insert_into_multi_node_list() {
+        let head = DoublyLinkList<Int>.insertAtTheEnd(node: makeList([1, 2, 3]), value: 4)
+        #expect(forward(head) == [1, 2, 3, 4])
+        #expect(backward(head) == [4, 3, 2, 1])
+    }
+
+    @Test func head_is_unchanged_and_has_no_previous() {
+        let old = makeList([1, 2, 3])
+        let head = DoublyLinkList<Int>.insertAtTheEnd(node: old, value: 4)
+        #expect(head === old)
+        #expect(head?.previous == nil)
+    }
+
+    @Test func new_tail_has_no_next_and_points_back_to_old_tail() {
+        let a = DoubleNode(value: 1), b = DoubleNode(value: 2)
+        a.next = b; b.previous = a
+        _ = DoublyLinkList<Int>.insertAtTheEnd(node: a, value: 3)
+        let newTail = b.next
+        #expect(newTail?.value == 3)
+        #expect(newTail?.next == nil)
+        #expect(newTail?.previous === b)
+    }
+
+    @Test func existing_nodes_are_not_copied_or_relinked() {
+        let a = DoubleNode(value: 1), b = DoubleNode(value: 2)
+        a.next = b; b.previous = a
+        let head = DoublyLinkList<Int>.insertAtTheEnd(node: a, value: 3)
+        #expect(head === a)
+        #expect(a.next === b)
+        #expect(b.previous === a)
+        #expect(a.previous == nil)
+    }
+
+    @Test func repeated_inserts_keep_insertion_order() {
+        var head: DoubleNode<Int>? = nil
+        for v in 1...5 {
+            head = DoublyLinkList<Int>.insertAtTheEnd(node: head, value: v)
+        }
+        #expect(forward(head) == [1, 2, 3, 4, 5])
+        #expect(backward(head) == [5, 4, 3, 2, 1])
+    }
+
+    @Test func duplicate_values_are_allowed() {
+        let head = DoublyLinkList<Int>.insertAtTheEnd(node: makeList([1, 1]), value: 1)
+        #expect(forward(head) == [1, 1, 1])
+        #expect(backward(head) == [1, 1, 1])
+    }
+
+    @Test func works_with_strings() {
+        let head = DoublyLinkList<String>.insertAtTheEnd(node: makeList(["a", "b"]), value: "c")
+        #expect(forward(head) == ["a", "b", "c"])
+    }
+
+//    @Test func long_list() {
+//        let values = Array(0..<9_999)
+//        let head = DoublyLinkList<Int>.insertAtTheEnd(node: makeList(values), value: 9_999)
+//        #expect(forward(head) == Array(0..<10_000))
+//        #expect(backward(head) == Array((0..<10_000).reversed()))
+//    }
+}
