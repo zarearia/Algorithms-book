@@ -874,7 +874,7 @@ struct DoublyLinkedListInsertAtBeginningTests {
     }
 
     @Test func insert_into_empty_list() {
-        let head = DoublyLinkList<Int>.insertAtThebeginning(node: nil, value: 1)
+        let head = DoublyLinkList<Int>.insertAtTheBeginning(node: nil, value: 1)
         #expect(head?.value == 1)
         #expect(head?.next == nil)
         #expect(head?.previous == nil)
@@ -882,7 +882,7 @@ struct DoublyLinkedListInsertAtBeginningTests {
 
     @Test func insert_into_single_node_list() {
         let old = makeList([2])
-        let head = DoublyLinkList<Int>.insertAtThebeginning(node: old, value: 1)
+        let head = DoublyLinkList<Int>.insertAtTheBeginning(node: old, value: 1)
         #expect(forward(head) == [1, 2])
         #expect(backward(head) == [2, 1])
         #expect(head?.next === old)
@@ -890,19 +890,19 @@ struct DoublyLinkedListInsertAtBeginningTests {
     }
 
     @Test func insert_into_multi_node_list() {
-        let head = DoublyLinkList<Int>.insertAtThebeginning(node: makeList([2, 3, 4]), value: 1)
+        let head = DoublyLinkList<Int>.insertAtTheBeginning(node: makeList([2, 3, 4]), value: 1)
         #expect(forward(head) == [1, 2, 3, 4])
         #expect(backward(head) == [4, 3, 2, 1])
     }
 
     @Test func new_head_has_no_previous() {
-        let head = DoublyLinkList<Int>.insertAtThebeginning(node: makeList([2, 3]), value: 1)
+        let head = DoublyLinkList<Int>.insertAtTheBeginning(node: makeList([2, 3]), value: 1)
         #expect(head?.previous == nil)
     }
 
     @Test func old_head_points_back_to_new_head() {
         let old = makeList([2, 3])
-        let head = DoublyLinkList<Int>.insertAtThebeginning(node: old, value: 1)
+        let head = DoublyLinkList<Int>.insertAtTheBeginning(node: old, value: 1)
         #expect(head?.next === old)
         #expect(old?.previous === head)
     }
@@ -910,7 +910,7 @@ struct DoublyLinkedListInsertAtBeginningTests {
     @Test func existing_nodes_are_not_copied_or_relinked() {
         let a = DoubleNode(value: 2), b = DoubleNode(value: 3)
         a.next = b; b.previous = a
-        let head = DoublyLinkList<Int>.insertAtThebeginning(node: a, value: 1)
+        let head = DoublyLinkList<Int>.insertAtTheBeginning(node: a, value: 1)
         #expect(head?.next === a)
         #expect(a.next === b)
         #expect(b.previous === a)
@@ -920,26 +920,26 @@ struct DoublyLinkedListInsertAtBeginningTests {
     @Test func repeated_inserts_come_out_in_reverse_order() {
         var head: DoubleNode<Int>? = nil
         for v in 1...5 {
-            head = DoublyLinkList<Int>.insertAtThebeginning(node: head, value: v)
+            head = DoublyLinkList<Int>.insertAtTheBeginning(node: head, value: v)
         }
         #expect(forward(head) == [5, 4, 3, 2, 1])
         #expect(backward(head) == [1, 2, 3, 4, 5])
     }
 
     @Test func duplicate_values_are_allowed() {
-        let head = DoublyLinkList<Int>.insertAtThebeginning(node: makeList([1, 1]), value: 1)
+        let head = DoublyLinkList<Int>.insertAtTheBeginning(node: makeList([1, 1]), value: 1)
         #expect(forward(head) == [1, 1, 1])
         #expect(backward(head) == [1, 1, 1])
     }
 
     @Test func works_with_strings() {
-        let head = DoublyLinkList<String>.insertAtThebeginning(node: makeList(["b", "c"]), value: "a")
+        let head = DoublyLinkList<String>.insertAtTheBeginning(node: makeList(["b", "c"]), value: "a")
         #expect(forward(head) == ["a", "b", "c"])
     }
 
     @Test func long_list() {
         let values = Array(1..<10_000)
-        let head = DoublyLinkList<Int>.insertAtThebeginning(node: makeList(values), value: 0)
+        let head = DoublyLinkList<Int>.insertAtTheBeginning(node: makeList(values), value: 0)
         #expect(forward(head) == Array(0..<10_000))
         #expect(backward(head) == Array((0..<10_000).reversed()))
     }
@@ -1063,4 +1063,633 @@ struct DoublyLinkedListInsertAtTheEndTests {
 //        #expect(forward(head) == Array(0..<10_000))
 //        #expect(backward(head) == Array((0..<10_000).reversed()))
 //    }
+}
+
+
+import Testing
+@testable import AriasTools
+
+struct DoublyLinkedListRemoveAtTheBeginningTests {
+
+    private func makeList<T>(_ values: [T]) -> DoubleNode<T>? {
+        var head: DoubleNode<T>?
+        var tail: DoubleNode<T>?
+        for v in values {
+            let node = DoubleNode(value: v)
+            if let t = tail {
+                t.next = node
+                node.previous = t
+            } else {
+                head = node
+            }
+            tail = node
+        }
+        return head
+    }
+
+    private func forward<T>(_ first: DoubleNode<T>?) -> [T] {
+        var result: [T] = []
+        var current = first
+        while let node = current {
+            result.append(node.value)
+            current = node.next
+        }
+        return result
+    }
+
+    private func backward<T>(_ first: DoubleNode<T>?) -> [T] {
+        var tail = first
+        while let next = tail?.next { tail = next }
+        var result: [T] = []
+        var current = tail
+        while let node = current {
+            result.append(node.value)
+            current = node.previous
+        }
+        return result
+    }
+
+    @Test func remove_from_empty_list_returns_nil() {
+        #expect(DoublyLinkList<Int>.removeAtTheBeginning(node: nil) == nil)
+    }
+
+    @Test func remove_from_single_node_list_returns_nil() {
+        let head = DoublyLinkList<Int>.removeAtTheBeginning(node: makeList([1]))
+        #expect(head == nil)
+    }
+
+    @Test func remove_from_two_node_list() {
+        let head = DoublyLinkList<Int>.removeAtTheBeginning(node: makeList([1, 2]))
+        #expect(forward(head) == [2])
+        #expect(head?.previous == nil)
+        #expect(head?.next == nil)
+    }
+
+    @Test func remove_from_multi_node_list() {
+        let head = DoublyLinkList<Int>.removeAtTheBeginning(node: makeList([1, 2, 3, 4]))
+        #expect(forward(head) == [2, 3, 4])
+        #expect(backward(head) == [4, 3, 2])
+    }
+
+    @Test func new_head_is_old_second_node() {
+        let a = DoubleNode(value: 1), b = DoubleNode(value: 2)
+        a.next = b; b.previous = a
+        let head = DoublyLinkList<Int>.removeAtTheBeginning(node: a)
+        #expect(head === b)
+    }
+
+    @Test func new_head_has_no_previous() {
+        let head = DoublyLinkList<Int>.removeAtTheBeginning(node: makeList([1, 2, 3]))
+        #expect(head?.previous == nil)
+    }
+
+    @Test func removed_node_is_fully_unlinked() {
+        let a = DoubleNode(value: 1), b = DoubleNode(value: 2)
+        a.next = b; b.previous = a
+        _ = DoublyLinkList<Int>.removeAtTheBeginning(node: a)
+        #expect(a.next == nil)
+        #expect(b.previous == nil)
+    }
+
+    @Test func remaining_nodes_are_not_copied_or_relinked() {
+        let a = DoubleNode(value: 1), b = DoubleNode(value: 2), c = DoubleNode(value: 3)
+        a.next = b; b.previous = a
+        b.next = c; c.previous = b
+        let head = DoublyLinkList<Int>.removeAtTheBeginning(node: a)
+        #expect(head === b)
+        #expect(b.next === c)
+        #expect(c.previous === b)
+        #expect(c.next == nil)
+    }
+
+    @Test func repeated_removals_drain_the_list() {
+        var head = makeList([1, 2, 3, 4, 5])
+        var expected = [1, 2, 3, 4, 5]
+        while !expected.isEmpty {
+            #expect(forward(head) == expected)
+            #expect(backward(head) == expected.reversed())
+            head = DoublyLinkList<Int>.removeAtTheBeginning(node: head)
+            expected.removeFirst()
+        }
+        #expect(head == nil)
+    }
+
+    @Test func duplicate_values_remove_only_the_first_node() {
+        let head = DoublyLinkList<Int>.removeAtTheBeginning(node: makeList([1, 1, 1]))
+        #expect(forward(head) == [1, 1])
+        #expect(backward(head) == [1, 1])
+    }
+
+    @Test func works_with_strings() {
+        let head = DoublyLinkList<String>.removeAtTheBeginning(node: makeList(["a", "b", "c"]))
+        #expect(forward(head) == ["b", "c"])
+    }
+
+//    @Test func long_list() {
+//        let values = Array(0..<10_000)
+//        let head = DoublyLinkList<Int>.removeAtTheBeginning(node: makeList(values))
+//        #expect(forward(head) == Array(1..<10_000))
+//        #expect(backward(head) == Array((1..<10_000).reversed()))
+//    }
+}
+
+import Testing
+@testable import AriasTools
+
+struct DoublyLinkedListRemoveAtTheEndTests {
+
+    private func makeList<T>(_ values: [T]) -> DoubleNode<T>? {
+        var head: DoubleNode<T>?
+        var tail: DoubleNode<T>?
+        for v in values {
+            let node = DoubleNode(value: v)
+            if let t = tail {
+                t.next = node
+                node.previous = t
+            } else {
+                head = node
+            }
+            tail = node
+        }
+        return head
+    }
+
+    private func forward<T>(_ first: DoubleNode<T>?) -> [T] {
+        var result: [T] = []
+        var current = first
+        while let node = current {
+            result.append(node.value)
+            current = node.next
+        }
+        return result
+    }
+
+    private func backward<T>(_ first: DoubleNode<T>?) -> [T] {
+        var tail = first
+        while let next = tail?.next { tail = next }
+        var result: [T] = []
+        var current = tail
+        while let node = current {
+            result.append(node.value)
+            current = node.previous
+        }
+        return result
+    }
+
+    @Test func remove_from_empty_list_returns_nil() {
+        #expect(DoublyLinkList<Int>.removeAtTheEnd(node: nil) == nil)
+    }
+
+    @Test func remove_from_single_node_list_returns_nil() {
+        let head = DoublyLinkList<Int>.removeAtTheEnd(node: makeList([1]))
+        #expect(head == nil)
+    }
+
+    @Test func remove_from_two_node_list() {
+        let old = makeList([1, 2])
+        let head = DoublyLinkList<Int>.removeAtTheEnd(node: old)
+        #expect(head === old)
+        #expect(forward(head) == [1])
+        #expect(head?.next == nil)
+        #expect(head?.previous == nil)
+    }
+
+    @Test func remove_from_multi_node_list() {
+        let head = DoublyLinkList<Int>.removeAtTheEnd(node: makeList([1, 2, 3, 4]))
+        #expect(forward(head) == [1, 2, 3])
+        #expect(backward(head) == [3, 2, 1])
+    }
+
+    @Test func head_is_unchanged_and_has_no_previous() {
+        let old = makeList([1, 2, 3])
+        let head = DoublyLinkList<Int>.removeAtTheEnd(node: old)
+        #expect(head === old)
+        #expect(head?.previous == nil)
+    }
+
+    @Test func new_tail_has_no_next() {
+        let a = DoubleNode(value: 1), b = DoubleNode(value: 2), c = DoubleNode(value: 3)
+        a.next = b; b.previous = a
+        b.next = c; c.previous = b
+        _ = DoublyLinkList<Int>.removeAtTheEnd(node: a)
+        #expect(b.next == nil)
+    }
+
+    @Test func removed_node_is_fully_unlinked() {
+        let a = DoubleNode(value: 1), b = DoubleNode(value: 2)
+        a.next = b; b.previous = a
+        _ = DoublyLinkList<Int>.removeAtTheEnd(node: a)
+        #expect(a.next == nil)
+        #expect(b.previous == nil)
+    }
+
+    @Test func remaining_nodes_are_not_copied_or_relinked() {
+        let a = DoubleNode(value: 1), b = DoubleNode(value: 2), c = DoubleNode(value: 3)
+        a.next = b; b.previous = a
+        b.next = c; c.previous = b
+        let head = DoublyLinkList<Int>.removeAtTheEnd(node: a)
+        #expect(head === a)
+        #expect(a.next === b)
+        #expect(b.previous === a)
+    }
+
+    @Test func repeated_removals_drain_the_list() {
+        var head = makeList([1, 2, 3, 4, 5])
+        var expected = [1, 2, 3, 4, 5]
+        while !expected.isEmpty {
+            #expect(forward(head) == expected)
+            #expect(backward(head) == expected.reversed())
+            head = DoublyLinkList<Int>.removeAtTheEnd(node: head)
+            expected.removeLast()
+        }
+        #expect(head == nil)
+    }
+
+    @Test func duplicate_values_remove_only_the_last_node() {
+        let head = DoublyLinkList<Int>.removeAtTheEnd(node: makeList([1, 1, 1]))
+        #expect(forward(head) == [1, 1])
+        #expect(backward(head) == [1, 1])
+    }
+
+    @Test func works_with_strings() {
+        let head = DoublyLinkList<String>.removeAtTheEnd(node: makeList(["a", "b", "c"]))
+        #expect(forward(head) == ["a", "b"])
+    }
+
+//    @Test func long_list() {
+//        let values = Array(0..<10_000)
+//        let head = DoublyLinkList<Int>.removeAtTheEnd(node: makeList(values))
+//        #expect(forward(head) == Array(0..<9_999))
+//        #expect(backward(head) == Array((0..<9_999).reversed()))
+//    }
+}
+
+import Testing
+@testable import AriasTools
+
+struct DoublyLinkedListInsertBeforeGivenNodeTests {
+
+    private func makeList<T>(_ values: [T]) -> [DoubleNode<T>] {
+        var nodes: [DoubleNode<T>] = []
+        for v in values {
+            let node = DoubleNode(value: v)
+            if let last = nodes.last {
+                last.next = node
+                node.previous = last
+            }
+            nodes.append(node)
+        }
+        return nodes
+    }
+
+    private func head<T>(from node: DoubleNode<T>?) -> DoubleNode<T>? {
+        var current = node
+        while let prev = current?.previous { current = prev }
+        return current
+    }
+
+    private func forward<T>(_ first: DoubleNode<T>?) -> [T] {
+        var result: [T] = []
+        var current = first
+        while let node = current {
+            result.append(node.value)
+            current = node.next
+        }
+        return result
+    }
+
+    private func backward<T>(_ first: DoubleNode<T>?) -> [T] {
+        var tail = first
+        while let next = tail?.next { tail = next }
+        var result: [T] = []
+        var current = tail
+        while let node = current {
+            result.append(node.value)
+            current = node.previous
+        }
+        return result
+    }
+
+    @Test func nil_node_is_a_no_op() {
+        DoublyLinkList<Int>.insertBeforeGivenNode(node: nil, value: 1)
+    }
+
+    @Test func insert_before_head_of_single_node_list() {
+        let nodes = makeList([2])
+        DoublyLinkList<Int>.insertBeforeGivenNode(node: nodes[0], value: 1)
+        let newHead = head(from: nodes[0])
+        #expect(forward(newHead) == [1, 2])
+        #expect(backward(newHead) == [2, 1])
+        #expect(newHead?.previous == nil)
+    }
+
+    @Test func insert_before_head_of_multi_node_list() {
+        let nodes = makeList([2, 3, 4])
+        DoublyLinkList<Int>.insertBeforeGivenNode(node: nodes[0], value: 1)
+        let newHead = head(from: nodes[0])
+        #expect(forward(newHead) == [1, 2, 3, 4])
+        #expect(backward(newHead) == [4, 3, 2, 1])
+    }
+
+    @Test func insert_before_middle_node() {
+        let nodes = makeList([1, 3, 4])
+        DoublyLinkList<Int>.insertBeforeGivenNode(node: nodes[1], value: 2)
+        let h = head(from: nodes[0])
+        #expect(h === nodes[0])
+        #expect(forward(h) == [1, 2, 3, 4])
+        #expect(backward(h) == [4, 3, 2, 1])
+    }
+
+    @Test func insert_before_tail_node() {
+        let nodes = makeList([1, 2, 4])
+        DoublyLinkList<Int>.insertBeforeGivenNode(node: nodes[2], value: 3)
+        let h = head(from: nodes[0])
+        #expect(forward(h) == [1, 2, 3, 4])
+        #expect(backward(h) == [4, 3, 2, 1])
+        #expect(nodes[2].next == nil)
+    }
+
+    @Test func new_node_is_linked_on_both_sides() {
+        let nodes = makeList([1, 3])
+        DoublyLinkList<Int>.insertBeforeGivenNode(node: nodes[1], value: 2)
+        let inserted = nodes[1].previous
+        #expect(inserted?.value == 2)
+        #expect(inserted?.next === nodes[1])
+        #expect(inserted?.previous === nodes[0])
+        #expect(nodes[0].next === inserted)
+    }
+
+    @Test func given_node_is_not_copied_or_moved() {
+        let nodes = makeList([1, 2, 3])
+        DoublyLinkList<Int>.insertBeforeGivenNode(node: nodes[1], value: 9)
+        #expect(nodes[1].value == 2)
+        #expect(nodes[1].next === nodes[2])
+        #expect(nodes[2].previous === nodes[1])
+    }
+
+    @Test func repeated_inserts_before_same_node() {
+        let nodes = makeList([3])
+        for v in [2, 1] {
+            DoublyLinkList<Int>.insertBeforeGivenNode(node: nodes[0], value: v)
+        }
+        let h = head(from: nodes[0])
+        #expect(forward(h) == [2, 1, 3])
+        #expect(backward(h) == [3, 1, 2])
+    }
+
+    @Test func duplicate_values_are_allowed() {
+        let nodes = makeList([1, 1])
+        DoublyLinkList<Int>.insertBeforeGivenNode(node: nodes[1], value: 1)
+        let h = head(from: nodes[0])
+        #expect(forward(h) == [1, 1, 1])
+        #expect(backward(h) == [1, 1, 1])
+    }
+
+    @Test func works_with_strings() {
+        let nodes = makeList(["a", "c"])
+        DoublyLinkList<String>.insertBeforeGivenNode(node: nodes[1], value: "b")
+        #expect(forward(head(from: nodes[0])) == ["a", "b", "c"])
+    }
+}
+
+import Testing
+@testable import AriasTools
+
+struct DoublyLinkedListInsertAfterGivenNodeTests {
+
+    private func makeList<T>(_ values: [T]) -> [DoubleNode<T>] {
+        var nodes: [DoubleNode<T>] = []
+        for v in values {
+            let node = DoubleNode(value: v)
+            if let last = nodes.last {
+                last.next = node
+                node.previous = last
+            }
+            nodes.append(node)
+        }
+        return nodes
+    }
+
+    private func forward<T>(_ first: DoubleNode<T>?) -> [T] {
+        var result: [T] = []
+        var current = first
+        while let node = current {
+            result.append(node.value)
+            current = node.next
+        }
+        return result
+    }
+
+    private func backward<T>(_ first: DoubleNode<T>?) -> [T] {
+        var tail = first
+        while let next = tail?.next { tail = next }
+        var result: [T] = []
+        var current = tail
+        while let node = current {
+            result.append(node.value)
+            current = node.previous
+        }
+        return result
+    }
+
+    @Test func nil_node_is_a_no_op() {
+        DoublyLinkList<Int>.insertAfterGivenNode(node: nil, value: 1)
+    }
+
+    @Test func insert_after_single_node() {
+        let nodes = makeList([1])
+        DoublyLinkList<Int>.insertAfterGivenNode(node: nodes[0], value: 2)
+        #expect(forward(nodes[0]) == [1, 2])
+        #expect(backward(nodes[0]) == [2, 1])
+    }
+
+    @Test func insert_after_head_of_multi_node_list() {
+        let nodes = makeList([1, 3, 4])
+        DoublyLinkList<Int>.insertAfterGivenNode(node: nodes[0], value: 2)
+        #expect(forward(nodes[0]) == [1, 2, 3, 4])
+        #expect(backward(nodes[0]) == [4, 3, 2, 1])
+    }
+
+    @Test func insert_after_middle_node() {
+        let nodes = makeList([1, 2, 4])
+        DoublyLinkList<Int>.insertAfterGivenNode(node: nodes[1], value: 3)
+        #expect(forward(nodes[0]) == [1, 2, 3, 4])
+        #expect(backward(nodes[0]) == [4, 3, 2, 1])
+    }
+
+    @Test func insert_after_tail_node() {
+        let nodes = makeList([1, 2, 3])
+        DoublyLinkList<Int>.insertAfterGivenNode(node: nodes[2], value: 4)
+        #expect(forward(nodes[0]) == [1, 2, 3, 4])
+        #expect(backward(nodes[0]) == [4, 3, 2, 1])
+        #expect(nodes[2].next?.next == nil)
+    }
+
+    @Test func new_node_is_linked_on_both_sides() {
+        let nodes = makeList([1, 3])
+        DoublyLinkList<Int>.insertAfterGivenNode(node: nodes[0], value: 2)
+        let inserted = nodes[0].next
+        #expect(inserted?.value == 2)
+        #expect(inserted?.previous === nodes[0])
+        #expect(inserted?.next === nodes[1])
+        #expect(nodes[1].previous === inserted)
+    }
+
+    @Test func given_node_is_not_copied_or_moved() {
+        let nodes = makeList([1, 2, 3])
+        DoublyLinkList<Int>.insertAfterGivenNode(node: nodes[1], value: 9)
+        #expect(nodes[1].value == 2)
+        #expect(nodes[1].previous === nodes[0])
+        #expect(nodes[0].next === nodes[1])
+    }
+
+    @Test func head_is_unchanged() {
+        let nodes = makeList([1, 2])
+        DoublyLinkList<Int>.insertAfterGivenNode(node: nodes[0], value: 9)
+        #expect(nodes[0].previous == nil)
+    }
+
+    @Test func repeated_inserts_after_same_node() {
+        let nodes = makeList([1])
+        for v in [3, 2] {
+            DoublyLinkList<Int>.insertAfterGivenNode(node: nodes[0], value: v)
+        }
+        #expect(forward(nodes[0]) == [1, 2, 3])
+        #expect(backward(nodes[0]) == [3, 2, 1])
+    }
+
+    @Test func duplicate_values_are_allowed() {
+        let nodes = makeList([1, 1])
+        DoublyLinkList<Int>.insertAfterGivenNode(node: nodes[0], value: 1)
+        #expect(forward(nodes[0]) == [1, 1, 1])
+        #expect(backward(nodes[0]) == [1, 1, 1])
+    }
+
+    @Test func works_with_strings() {
+        let nodes = makeList(["a", "c"])
+        DoublyLinkList<String>.insertAfterGivenNode(node: nodes[0], value: "b")
+        #expect(forward(nodes[0]) == ["a", "b", "c"])
+    }
+}
+
+
+import Testing
+@testable import AriasTools
+
+struct DoublyLinkedListRemoveNodeTests {
+
+    private func makeList<T>(_ values: [T]) -> [DoubleNode<T>] {
+        var nodes: [DoubleNode<T>] = []
+        for v in values {
+            let node = DoubleNode(value: v)
+            if let last = nodes.last {
+                last.next = node
+                node.previous = last
+            }
+            nodes.append(node)
+        }
+        return nodes
+    }
+
+    private func forward<T>(_ first: DoubleNode<T>?) -> [T] {
+        var result: [T] = []
+        var current = first
+        while let node = current {
+            result.append(node.value)
+            current = node.next
+        }
+        return result
+    }
+
+    private func backward<T>(_ first: DoubleNode<T>?) -> [T] {
+        var tail = first
+        while let next = tail?.next { tail = next }
+        var result: [T] = []
+        var current = tail
+        while let node = current {
+            result.append(node.value)
+            current = node.previous
+        }
+        return result
+    }
+
+    @Test func nil_node_is_a_no_op() {
+        DoublyLinkList<Int>.removeNode(node: nil)
+    }
+
+    @Test func remove_only_node() {
+        let nodes = makeList([1])
+        DoublyLinkList<Int>.removeNode(node: nodes[0])
+        #expect(nodes[0].next == nil)
+        #expect(nodes[0].previous == nil)
+    }
+
+    @Test func remove_head_of_multi_node_list() {
+        let nodes = makeList([1, 2, 3])
+        DoublyLinkList<Int>.removeNode(node: nodes[0])
+        #expect(forward(nodes[1]) == [2, 3])
+        #expect(backward(nodes[1]) == [3, 2])
+        #expect(nodes[1].previous == nil)
+    }
+
+    @Test func remove_middle_node() {
+        let nodes = makeList([1, 2, 3, 4])
+        DoublyLinkList<Int>.removeNode(node: nodes[1])
+        #expect(forward(nodes[0]) == [1, 3, 4])
+        #expect(backward(nodes[0]) == [4, 3, 1])
+    }
+
+    @Test func remove_tail_node() {
+        let nodes = makeList([1, 2, 3])
+        DoublyLinkList<Int>.removeNode(node: nodes[2])
+        #expect(forward(nodes[0]) == [1, 2])
+        #expect(backward(nodes[0]) == [2, 1])
+        #expect(nodes[1].next == nil)
+    }
+
+    @Test func neighbors_are_linked_to_each_other() {
+        let nodes = makeList([1, 2, 3])
+        DoublyLinkList<Int>.removeNode(node: nodes[1])
+        #expect(nodes[0].next === nodes[2])
+        #expect(nodes[2].previous === nodes[0])
+    }
+
+    @Test func removed_node_is_fully_unlinked() {
+        let nodes = makeList([1, 2, 3])
+        DoublyLinkList<Int>.removeNode(node: nodes[1])
+        #expect(nodes[1].next == nil)
+        #expect(nodes[1].previous == nil)
+    }
+
+    @Test func remaining_nodes_are_not_copied() {
+        let nodes = makeList([1, 2, 3])
+        DoublyLinkList<Int>.removeNode(node: nodes[1])
+        #expect(nodes[0].value == 1)
+        #expect(nodes[2].value == 3)
+        #expect(nodes[0].previous == nil)
+        #expect(nodes[2].next == nil)
+    }
+
+    @Test func repeated_removals_drain_the_list() {
+        let nodes = makeList([1, 2, 3, 4, 5])
+        for node in nodes.reversed().dropLast() {
+            DoublyLinkList<Int>.removeNode(node: node)
+        }
+        #expect(forward(nodes[0]) == [1])
+        #expect(nodes[0].next == nil)
+        #expect(nodes[0].previous == nil)
+    }
+
+    @Test func duplicate_values_remove_only_the_given_node() {
+        let nodes = makeList([1, 1, 1])
+        DoublyLinkList<Int>.removeNode(node: nodes[1])
+        #expect(forward(nodes[0]) == [1, 1])
+        #expect(nodes[0].next === nodes[2])
+    }
+
+    @Test func works_with_strings() {
+        let nodes = makeList(["a", "b", "c"])
+        DoublyLinkList<String>.removeNode(node: nodes[1])
+        #expect(forward(nodes[0]) == ["a", "c"])
+    }
 }

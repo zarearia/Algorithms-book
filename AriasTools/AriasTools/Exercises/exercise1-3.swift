@@ -425,7 +425,7 @@ class DoublyLinkList<Item> {
         self.first = first
     }
     
-    static func insertAtThebeginning(node: DoubleNode<Item>?, value: Item) -> DoubleNode<Item>? {
+    static func insertAtTheBeginning(node: DoubleNode<Item>?, value: Item) -> DoubleNode<Item>? {
         
         if (node?.previous == nil || node == nil) {
             let newNode = DoubleNode(value: value)
@@ -434,7 +434,7 @@ class DoublyLinkList<Item> {
             return newNode
         }
         
-        return insertAtThebeginning(node: node?.previous, value: value)
+        return insertAtTheBeginning(node: node?.previous, value: value)
         
     }
     
@@ -457,5 +457,54 @@ class DoublyLinkList<Item> {
         }
         
         
+    }
+    
+    static func removeAtTheBeginning(node: DoubleNode<Item>?) -> DoubleNode<Item>? {
+        let secondNode = node?.next
+        node?.next = nil
+        node?.previous = nil
+        secondNode?.previous = nil
+        return secondNode
+    }
+    
+    static func removeAtTheEnd(node: DoubleNode<Item>?) -> DoubleNode<Item>? {
+        if (node == nil) {
+            return nil
+        }
+        
+        if (node?.next != nil) {
+            _ = removeAtTheEnd(node: node?.next)
+            return node
+        }
+        
+        let newLastNode = node?.previous
+        node?.next = nil
+        node?.previous = nil
+        newLastNode?.next = nil
+        
+        
+        return nil
+    }
+    
+    
+    static func insertBeforeGivenNode(node: DoubleNode<Item>?, value: Item) {
+        let newNode = DoubleNode(value: value)
+        newNode.previous = node?.previous
+        node?.previous = newNode
+        newNode.next = node
+        newNode.previous?.next = newNode
+    }
+    static func insertAfterGivenNode(node: DoubleNode<Item>?, value: Item) {
+        let newNode = DoubleNode(value: value)
+        newNode.next = node?.next
+        node?.next = newNode
+        newNode.previous = node
+        newNode.next?.previous = newNode
+    }
+    static func removeNode(node: DoubleNode<Item>?) {
+        node?.previous?.next = node?.next
+        node?.next?.previous = node?.previous
+        node?.next = nil
+        node?.previous = nil
     }
 }
