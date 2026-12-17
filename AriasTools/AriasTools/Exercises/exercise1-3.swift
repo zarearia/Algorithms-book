@@ -240,7 +240,11 @@ class ReadAll<Item> {
 //MARK: Linked-List Exercises
 /////////////////////////////////////
 
-class Node<Item> {
+class Node<Item>: Equatable{
+    static func == (lhs: Node<Item>, rhs: Node<Item>) -> Bool {
+        lhs === rhs
+    }
+    
     var value: Item
     var next: Node<Item>? = nil
     
@@ -506,5 +510,79 @@ class DoublyLinkList<Item> {
         node?.next?.previous = node?.previous
         node?.next = nil
         node?.previous = nil
+    }
+}
+
+
+class Steque<Item> {
+    
+    private var firstNode: Node<Item>? = nil
+    private var lastNode: Node<Item>? = nil
+    
+    private var count = 0
+
+    
+    func push(item: Item) {
+        
+        count += 1
+        
+        let newNode = Node(value: item)
+        
+        if firstNode == nil && lastNode == nil {
+            firstNode = newNode
+            lastNode = newNode
+            return
+        }
+        
+        lastNode?.next = newNode
+        lastNode = newNode
+        
+    }
+    
+    func pop() -> Item? {
+        if lastNode == nil {
+            return nil
+        }
+        
+        count -= 1
+        
+        if firstNode == lastNode {
+            let result = lastNode?.value
+            firstNode = nil
+            lastNode = nil
+            return result
+        }
+        
+        var node = firstNode
+        while(node?.next != lastNode) {
+            node = node?.next
+        }
+        lastNode?.next = nil
+        node?.next = nil
+        lastNode = node
+        return lastNode?.value
+    }
+    
+    func enqueue(item: Item) {
+        
+        count += 1
+        
+        let newNode = Node(value: item)
+        
+        if firstNode == nil && lastNode == nil {
+            firstNode = newNode
+            lastNode = newNode
+        }
+        
+        newNode.next = firstNode
+        firstNode = newNode
+    }
+    
+    func isEmpty() -> Bool {
+        return firstNode == nil
+    }
+    
+    func size() -> Int {
+        return count
     }
 }
