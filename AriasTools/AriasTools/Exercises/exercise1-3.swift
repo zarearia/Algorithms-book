@@ -557,10 +557,11 @@ class Steque<Item> {
         while(node?.next != lastNode) {
             node = node?.next
         }
+        let result = lastNode?.value
         lastNode?.next = nil
         node?.next = nil
         lastNode = node
-        return lastNode?.value
+        return result
     }
     
     func enqueue(item: Item) {

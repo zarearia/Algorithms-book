@@ -1693,3 +1693,186 @@ struct DoublyLinkedListRemoveNodeTests {
         #expect(forward(nodes[0]) == ["a", "c"])
     }
 }
+
+
+import XCTest
+// @testable import YourModule
+
+final class StequeTests: XCTestCase {
+
+    var steque: Steque<Int>!
+
+    override func setUp() {
+        super.setUp()
+        steque = Steque<Int>()
+    }
+
+    override func tearDown() {
+        steque = nil
+        super.tearDown()
+    }
+
+    // MARK: - Empty state
+
+    func testNewStequeIsEmpty() {
+        XCTAssertTrue(steque.isEmpty())
+        XCTAssertEqual(steque.size(), 0)
+    }
+
+    func testPopOnEmptyReturnsNil() {
+        XCTAssertNil(steque.pop())
+        XCTAssertTrue(steque.isEmpty())
+        XCTAssertEqual(steque.size(), 0)
+    }
+
+    // MARK: - Push / pop
+
+    func testPushSingleItem() {
+        steque.push(item: 1)
+        XCTAssertFalse(steque.isEmpty())
+        XCTAssertEqual(steque.size(), 1)
+    }
+
+    func testPushThenPopSingleItem() {
+        steque.push(item: 1)
+        XCTAssertEqual(steque.pop(), 1)
+        XCTAssertTrue(steque.isEmpty())
+        XCTAssertEqual(steque.size(), 0)
+    }
+
+    func testPopIsLIFO() {
+        steque.push(item: 1)
+        steque.push(item: 2)
+        steque.push(item: 3)
+        XCTAssertEqual(steque.pop(), 3)
+        XCTAssertEqual(steque.pop(), 2)
+        XCTAssertEqual(steque.pop(), 1)
+        XCTAssertNil(steque.pop())
+    }
+
+    func testSizeAfterPushesAndPops() {
+        steque.push(item: 1)
+        steque.push(item: 2)
+        steque.push(item: 3)
+        XCTAssertEqual(steque.size(), 3)
+        _ = steque.pop()
+        XCTAssertEqual(steque.size(), 2)
+        _ = steque.pop()
+        _ = steque.pop()
+        XCTAssertEqual(steque.size(), 0)
+    }
+
+    func testSizeDoesNotGoNegativeOnExtraPops() {
+        steque.push(item: 1)
+        _ = steque.pop()
+        _ = steque.pop()
+        _ = steque.pop()
+        XCTAssertEqual(steque.size(), 0)
+    }
+
+    // MARK: - Enqueue
+
+    func testEnqueueSingleItem() {
+        steque.enqueue(item: 1)
+        XCTAssertFalse(steque.isEmpty())
+        XCTAssertEqual(steque.size(), 1)
+    }
+
+    func testEnqueueThenPopSingleItem() {
+        steque.enqueue(item: 1)
+        XCTAssertEqual(steque.pop(), 1)
+        XCTAssertTrue(steque.isEmpty())
+        XCTAssertEqual(steque.size(), 0)
+    }
+
+    func testEnqueuedItemsComeOutOfTheBottom() {
+        steque.enqueue(item: 1)
+        steque.enqueue(item: 2)
+        steque.enqueue(item: 3)
+        XCTAssertEqual(steque.pop(), 1)
+        XCTAssertEqual(steque.pop(), 2)
+        XCTAssertEqual(steque.pop(), 3)
+        XCTAssertNil(steque.pop())
+    }
+
+    func testEnqueueSizeTracking() {
+        steque.enqueue(item: 1)
+        steque.enqueue(item: 2)
+        XCTAssertEqual(steque.size(), 2)
+        _ = steque.pop()
+        XCTAssertEqual(steque.size(), 1)
+    }
+
+    // MARK: - Mixed operations
+
+    func testEnqueueGoesBelowPushedItems() {
+        steque.push(item: 1)
+        steque.enqueue(item: 2)
+        steque.push(item: 3)
+        // bottom -> top: 2, 1, 3
+        XCTAssertEqual(steque.pop(), 3)
+        XCTAssertEqual(steque.pop(), 1)
+        XCTAssertEqual(steque.pop(), 2)
+        XCTAssertNil(steque.pop())
+    }
+
+    func testPushAfterEnqueueOnEmpty() {
+        steque.enqueue(item: 1)
+        steque.push(item: 2)
+        XCTAssertEqual(steque.size(), 2)
+        XCTAssertEqual(steque.pop(), 2)
+        XCTAssertEqual(steque.pop(), 1)
+        XCTAssertTrue(steque.isEmpty())
+    }
+
+    func testEnqueueAfterPopToEmpty() {
+        steque.push(item: 1)
+        _ = steque.pop()
+        steque.enqueue(item: 2)
+        steque.push(item: 3)
+        XCTAssertEqual(steque.pop(), 3)
+        XCTAssertEqual(steque.pop(), 2)
+        XCTAssertTrue(steque.isEmpty())
+    }
+
+    func testReuseAfterEmptying() {
+        steque.push(item: 1)
+        steque.push(item: 2)
+        _ = steque.pop()
+        _ = steque.pop()
+        XCTAssertTrue(steque.isEmpty())
+
+        steque.push(item: 10)
+        steque.enqueue(item: 20)
+        XCTAssertEqual(steque.size(), 2)
+        XCTAssertEqual(steque.pop(), 10)
+        XCTAssertEqual(steque.pop(), 20)
+        XCTAssertTrue(steque.isEmpty())
+    }
+
+    func testInterleavedOperations() {
+        steque.push(item: 1)      // [1]
+        steque.push(item: 2)      // [1, 2]
+        XCTAssertEqual(steque.pop(), 2)   // [1]
+        steque.enqueue(item: 3)   // [3, 1]
+        steque.push(item: 4)      // [3, 1, 4]
+        XCTAssertEqual(steque.size(), 3)
+        XCTAssertEqual(steque.pop(), 4)
+        XCTAssertEqual(steque.pop(), 1)
+        XCTAssertEqual(steque.pop(), 3)
+        XCTAssertNil(steque.pop())
+        XCTAssertEqual(steque.size(), 0)
+    }
+
+    // MARK: - Non-trivial item type
+
+    func testWorksWithStrings() {
+        let s = Steque<String>()
+        s.push(item: "b")
+        s.enqueue(item: "a")
+        s.push(item: "c")
+        XCTAssertEqual(s.pop(), "c")
+        XCTAssertEqual(s.pop(), "b")
+        XCTAssertEqual(s.pop(), "a")
+    }
+}
